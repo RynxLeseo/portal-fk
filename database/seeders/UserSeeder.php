@@ -10,32 +10,30 @@ class UserSeeder extends Seeder
 {
     public function run(): void
     {
-        $adminEmail = env('SEED_ADMIN_EMAIL');
-        $adminPassword = env('SEED_ADMIN_PASSWORD');
-        $editorEmail = env('SEED_EDITOR_EMAIL');
-        $editorPassword = env('SEED_EDITOR_PASSWORD');
+        $admin = config('portal.admin');
+        $editor = config('portal.editor');
 
-        if (! $adminEmail || ! $adminPassword || ! $editorEmail || ! $editorPassword) {
+        if (empty($admin['email']) || empty($admin['password']) || empty($editor['email']) || empty($editor['password'])) {
             throw new \RuntimeException(
                 'Isi SEED_ADMIN_EMAIL, SEED_ADMIN_PASSWORD, SEED_EDITOR_EMAIL, dan SEED_EDITOR_PASSWORD di .env sebelum menjalankan seeder.'
             );
         }
 
         User::updateOrCreate(
-            ['email' => $adminEmail],
+            ['email' => $admin['email']],
             [
-                'name' => env('SEED_ADMIN_NAME', 'Admin Fakultas Kedokteran'),
-                'password' => Hash::make($adminPassword),
+                'name' => $admin['name'],
+                'password' => Hash::make($admin['password']),
                 'role' => User::ROLE_ADMIN,
                 'email_verified_at' => now(),
             ]
         );
 
         User::updateOrCreate(
-            ['email' => $editorEmail],
+            ['email' => $editor['email']],
             [
-                'name' => env('SEED_EDITOR_NAME', 'Editor Fakultas Kedokteran'),
-                'password' => Hash::make($editorPassword),
+                'name' => $editor['name'],
+                'password' => Hash::make($editor['password']),
                 'role' => User::ROLE_EDITOR,
                 'email_verified_at' => now(),
             ]

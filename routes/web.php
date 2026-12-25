@@ -1,5 +1,7 @@
 <?php
 
+use App\Http\Controllers\Admin\DashboardController;
+use App\Http\Controllers\Auth\LoginController;
 use App\Http\Controllers\FacilityController;
 use App\Http\Controllers\HomeController;
 use App\Http\Controllers\ProfileController;
@@ -24,3 +26,17 @@ Route::get('/pengumuman/{slug}', [PublicPostController::class, 'pengumumanShow']
 
 Route::get('/webinar', [WebinarController::class, 'index'])->name('webinar.index');
 Route::get('/webinar/{slug}', [WebinarController::class, 'show'])->name('webinar.show');
+
+Route::middleware('guest')->group(function (): void {
+    Route::get('/login', [LoginController::class, 'create'])->name('login');
+    Route::post('/login', [LoginController::class, 'store'])->name('login.store');
+});
+
+Route::post('/logout', [LoginController::class, 'destroy'])->middleware('auth')->name('logout');
+
+Route::prefix('admin')
+    ->middleware(['auth', 'can:access-admin'])
+    ->name('admin.')
+    ->group(function (): void {
+        Route::get('/', DashboardController::class)->name('dashboard');
+    });
