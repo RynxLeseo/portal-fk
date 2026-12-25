@@ -24,6 +24,19 @@ body {
     @apply bg-white font-sans text-charcoal antialiased;
 }
 
+/* Formulir panel admin */
+.form-label {
+    @apply mb-1.5 block text-sm font-semibold text-charcoal;
+}
+
+.form-input {
+    @apply w-full min-w-0 rounded-lg border border-crimson/20 bg-white px-4 py-2.5 text-base text-charcoal placeholder:text-muted focus:border-crimson focus:outline-none focus:ring-2 focus:ring-crimson/20;
+}
+
+.form-hint {
+    @apply mt-1 text-xs text-muted;
+}
+
 /* Isi konten dari admin (body HTML pada posts/pages) */
 .content-body {
     @apply text-base leading-8 text-charcoal [overflow-wrap:anywhere];

@@ -1,0 +1,359 @@
+<?php
+
+namespace Tests\Feature;
+
+use App\Models\Facility;
+use App\Models\HeroSlide;
+use App\Models\Page;
+use App\Models\Post;
+use App\Models\StudyProgram;
+use App\Models\User;
+use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Http\UploadedFile;
+use Illuminate\Support\Facades\Storage;
+use Tests\TestCase;
+
+class AdminCrudTest extends TestCase
+{
+    use RefreshDatabase;
+
+    public function test_editor_dapat_mengelola_berita_dan_pengumuman(): void
+    {
+        $editor = User::factory()->editor()->create();
+
+        $this->actingAs($editor)
+            ->get(route('admin.berita.index'))->assertOk()->assertSee('Kelola Berita');
+
+        $this->actingAs($editor)
+            ->get(route('admin.berita.create'))->assertOk();
+
+        $this->actingAs($editor)
+            ->post(route('admin.berita.store'), [
+                'title' => 'Berita Buatan Editor',
+                'body' => '<p>Isi berita editor.</p>',
+                'is_published' => '1',
+            ])->assertRedirect(route('admin.berita.index'));
+
+        $this->assertDatabaseHas('posts', [
+            'title' => 'Berita Buatan Editor',
+            'slug' => 'berita-buatan-editor',
+            'type' => Post::TYPE_BERITA,
+            'user_id' => $editor->id,
+            'is_published' => true,
+        ]);
+
+        $berita = Post::query()->where('slug', 'berita-buatan-editor')->firstOrFail();
+
+        $this->actingAs($editor)
+            ->put(route('admin.berita.update', $berita), [
+                'title' => 'Berita Editor Diubah',
+                'body' => '<p>Isi baru.</p>',
+            ])->assertRedirect(route('admin.berita.index'));
+
+        $this->assertDatabaseHas('posts', [
+            'id' => $berita->id,
+            'title' => 'Berita Editor Diubah',
+            'slug' => 'berita-editor-diubah',
+            'is_published' => false,
+        ]);
+
+        $this->actingAs($editor)
+            ->post(route('admin.pengumuman.store'), [
+                'title' => 'Pengumuman Buatan Editor',
+                'body' => '<p>Pengumuman editor.</p>',
+            ])->assertRedirect(route('admin.pengumuman.index'));
+
+        $pengumuman = Post::query()->where('slug', 'pengumuman-buatan-editor')->firstOrFail();
+
+        $this->actingAs($editor)
+            ->delete(route('admin.pengumuman.destroy', $pengumuman))
+            ->assertRedirect(route('admin.pengumuman.index'));
+
+        $this->assertDatabaseMissing('posts', ['id' => $pengumuman->id]);
+    }
+
+    public function test_editor_ditolak_403_dari_modul_lain(): void
+    {
+        $editor = User::factory()->editor()->create();
+        $facility = Facility::factory()->create();
+
+        $routes = [
+            route('admin.hero-slides.index'),
+            route('admin.hero-slides.create'),
+            route('admin.pages.sambutan.edit'),
+            route('admin.pages.visi-misi.edit'),
+            route('admin.study-programs.index'),
+            route('admin.facilities.index'),
+            route('admin.site-links.index'),
+            route('admin.users.index'),
+            route('admin.users.create'),
+        ];
+
+        foreach ($routes as $url) {
+            $this->actingAs($editor)->get($url)->assertForbidden();
+        }
+
+        $this->actingAs($editor)
+            ->post(route('admin.hero-slides.store'), ['title' => 'Tidak Boleh', 'sort_order' => 1])
+            ->assertForbidden();
+
+        $this->actingAs($editor)
+            ->delete(route('admin.facilities.destroy', $facility))
+            ->assertForbidden();
+
+        $this->assertDatabaseHas('facilities', ['id' => $facility->id]);
+    }
+
+    public function test_slug_duplikat_menghasilkan_slug_berbeda(): void
+    {
+        $admin = User::factory()->admin()->create();
+
+        foreach (range(1, 2) as $i) {
+            $this->actingAs($admin)
+                ->post(route('admin.berita.store'), [
+                    'title' => 'Judul Sama Persis',
+                    'body' => '<p>Isi.</p>',
+                ])
+                ->assertRedirect(route('admin.berita.index'));
+        }
+
+        $slugs = Post::query()->where('title', 'Judul Sama Persis')->orderBy('id')->pluck('slug')->all();
+
+        $this->assertSame(['judul-sama-persis', 'judul-sama-persis-2'], $slugs);
+    }
+
+    public function test_admin_dapat_mengelola_hero_prodi_fasilitas_dan_tautan(): void
+    {
+        $admin = User::factory()->admin()->create();
+
+        $this->actingAs($admin)
+            ->post(route('admin.hero-slides.store'), [
+                'title' => 'Slide Uji',
+                'subtitle' => 'Subjudul uji',
+                'sort_order' => 3,
+                'is_active' => '1',
+            ])->assertRedirect(route('admin.hero-slides.index'));
+        $this->assertDatabaseHas('hero_slides', ['title' => 'Slide Uji', 'sort_order' => 3, 'is_active' => true]);
+
+        $slide = HeroSlide::query()->where('title', 'Slide Uji')->firstOrFail();
+        $this->actingAs($admin)
+            ->put(route('admin.hero-slides.update', $slide), [
+                'title' => 'Slide Uji Diubah',
+                'sort_order' => 1,
+            ])->assertRedirect(route('admin.hero-slides.index'));
+        $this->assertDatabaseHas('hero_slides', ['id' => $slide->id, 'title' => 'Slide Uji Diubah', 'is_active' => false]);
+
+        $this->actingAs($admin)
+            ->post(route('admin.study-programs.store'), [
+                'name' => 'Program Studi Uji',
+                'degree' => 'Sarjana Kedokteran',
+                'description' => 'Deskripsi uji.',
+            ])->assertRedirect(route('admin.study-programs.index'));
+        $this->assertDatabaseHas('study_programs', ['name' => 'Program Studi Uji', 'slug' => 'program-studi-uji']);
+
+        $program = StudyProgram::query()->where('slug', 'program-studi-uji')->firstOrFail();
+        $this->actingAs($admin)
+            ->put(route('admin.study-programs.update', $program), [
+                'name' => 'Program Studi Uji Baru',
+                'degree' => 'Sarjana Kedokteran',
+                'description' => 'Deskripsi baru.',
+            ])->assertRedirect(route('admin.study-programs.index'));
+        $this->assertDatabaseHas('study_programs', ['id' => $program->id, 'slug' => 'program-studi-uji-baru']);
+
+        $this->actingAs($admin)
+            ->post(route('admin.facilities.store'), [
+                'name' => 'Fasilitas Uji',
+                'description' => 'Deskripsi fasilitas uji.',
+            ])->assertRedirect(route('admin.facilities.index'));
+        $facility = Facility::query()->where('name', 'Fasilitas Uji')->firstOrFail();
+        $this->actingAs($admin)
+            ->get(route('admin.facilities.index'))
+            ->assertOk()
+            ->assertSee('Konfirmasi Hapus');
+        $this->actingAs($admin)
+            ->delete(route('admin.facilities.destroy', $facility))
+            ->assertRedirect(route('admin.facilities.index'));
+        $this->assertDatabaseMissing('facilities', ['id' => $facility->id]);
+
+        $this->actingAs($admin)
+            ->post(route('admin.site-links.store'), [
+                'label' => 'SIAKAD Uji',
+                'url' => 'bukan-url',
+                'sort_order' => 1,
+            ])->assertSessionHasErrors('url');
+
+        $this->actingAs($admin)
+            ->post(route('admin.site-links.store'), [
+                'label' => 'SIAKAD Uji',
+                'url' => 'https://siakad-uji.example.ac.id',
+                'sort_order' => 1,
+            ])->assertRedirect(route('admin.site-links.index'));
+        $this->assertDatabaseHas('site_links', ['label' => 'SIAKAD Uji']);
+    }
+
+    public function test_unggah_gambar_valid_tersimpan_dan_yang_tidak_valid_ditolak(): void
+    {
+        $disk = config('filesystems.default');
+        Storage::fake($disk);
+
+        $admin = User::factory()->admin()->create();
+        $png = base64_decode('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8Xw8AAwMCAO+ip1sAAAAASUVORK5CYII=');
+
+        $this->actingAs($admin)
+            ->post(route('admin.facilities.store'), [
+                'name' => 'Fasilitas Bergambar',
+                'description' => 'Ada gambar.',
+                'image' => UploadedFile::fake()->createWithContent('fasilitas.png', $png),
+            ])->assertRedirect(route('admin.facilities.index'));
+
+        $facility = Facility::query()->where('name', 'Fasilitas Bergambar')->firstOrFail();
+        $this->assertNotEmpty($facility->image);
+        Storage::disk($disk)->assertExists($facility->image);
+
+        $this->actingAs($admin)
+            ->post(route('admin.facilities.store'), [
+                'name' => 'Fasilitas Bukan Gambar',
+                'description' => 'Dokumen.',
+                'image' => UploadedFile::fake()->create('dokumen.txt', 10, 'text/plain'),
+            ])->assertSessionHasErrors('image');
+        $this->assertDatabaseMissing('facilities', ['name' => 'Fasilitas Bukan Gambar']);
+
+        $this->actingAs($admin)
+            ->post(route('admin.facilities.store'), [
+                'name' => 'Fasilitas Terlalu Besar',
+                'description' => 'Besar.',
+                'image' => UploadedFile::fake()->createWithContent('besar.png', $png.str_repeat("\0", 2049 * 1024)),
+            ])->assertSessionHasErrors('image');
+        $this->assertDatabaseMissing('facilities', ['name' => 'Fasilitas Terlalu Besar']);
+
+        $oldImage = $facility->image;
+        $this->actingAs($admin)
+            ->put(route('admin.facilities.update', $facility), [
+                'name' => 'Fasilitas Bergambar',
+                'description' => 'Gambar diganti.',
+                'image' => UploadedFile::fake()->createWithContent('baru.png', $png),
+            ])->assertRedirect(route('admin.facilities.index'));
+
+        $facility->refresh();
+        Storage::disk($disk)->assertExists($facility->image);
+        Storage::disk($disk)->assertMissing($oldImage);
+
+        $newImage = $facility->image;
+        $this->actingAs($admin)
+            ->delete(route('admin.facilities.destroy', $facility))
+            ->assertRedirect(route('admin.facilities.index'));
+        Storage::disk($disk)->assertMissing($newImage);
+    }
+
+    public function test_halaman_sambutan_dan_visi_misi_dapat_diubah_admin(): void
+    {
+        $admin = User::factory()->admin()->create();
+
+        Page::factory()->create([
+            'title' => 'Sambutan Lama',
+            'slug' => 'sambutan',
+            'body' => '<p>Sambutan lama.</p>',
+        ]);
+
+        $this->actingAs($admin)
+            ->get(route('admin.pages.sambutan.edit'))
+            ->assertOk()
+            ->assertSee('Sambutan Lama');
+
+        $this->actingAs($admin)
+            ->put(route('admin.pages.sambutan.update'), [
+                'title' => 'Sambutan Baru',
+                'body' => '<p>Sambutan hasil perubahan admin.</p>',
+            ])->assertRedirect(route('admin.pages.sambutan.edit'));
+
+        $this->assertDatabaseHas('pages', [
+            'slug' => 'sambutan',
+            'title' => 'Sambutan Baru',
+        ]);
+
+        $this->get('/')->assertOk()->assertSee('Sambutan hasil perubahan admin.');
+
+        $this->actingAs($admin)
+            ->put(route('admin.pages.visi-misi.update'), [
+                'title' => 'Visi dan Misi Baru',
+                'body' => '<p>Visi hasil perubahan admin.</p>',
+            ])->assertRedirect(route('admin.pages.visi-misi.edit'));
+
+        $this->assertDatabaseHas('pages', ['slug' => 'visi-misi', 'title' => 'Visi dan Misi Baru']);
+        $this->get(route('profil'))->assertOk()->assertSee('Visi hasil perubahan admin.');
+    }
+
+    public function test_admin_mengelola_pengguna_dan_tidak_bisa_menghapus_dirinya_sendiri(): void
+    {
+        $admin = User::factory()->admin()->create();
+
+        $this->actingAs($admin)
+            ->post(route('admin.users.store'), [
+                'name' => 'Editor Baru',
+                'email' => 'editor-baru@ujang.ac.id',
+                'role' => 'editor',
+                'password' => 'rahasia-baru',
+                'password_confirmation' => 'rahasia-baru',
+            ])->assertRedirect(route('admin.users.index'));
+        $this->assertDatabaseHas('users', ['email' => 'editor-baru@ujang.ac.id', 'role' => 'editor']);
+
+        $editor = User::query()->where('email', 'editor-baru@ujang.ac.id')->firstOrFail();
+
+        $this->actingAs($admin)
+            ->post(route('admin.users.store'), [
+                'name' => 'Duplikat',
+                'email' => 'editor-baru@ujang.ac.id',
+                'role' => 'editor',
+                'password' => 'rahasia-baru',
+                'password_confirmation' => 'rahasia-baru',
+            ])->assertSessionHasErrors('email');
+
+        $this->actingAs($admin)
+            ->put(route('admin.users.update', $editor), [
+                'name' => 'Editor Diubah',
+                'email' => 'editor-baru@ujang.ac.id',
+                'role' => 'editor',
+                'password' => '',
+                'password_confirmation' => '',
+            ])->assertRedirect(route('admin.users.index'));
+
+        auth()->logout();
+        $this->post(route('login.store'), [
+            'email' => 'editor-baru@ujang.ac.id',
+            'password' => 'rahasia-baru',
+        ])->assertRedirect(route('admin.dashboard'));
+
+        $this->actingAs($admin)
+            ->delete(route('admin.users.destroy', $admin))
+            ->assertSessionHasErrors('user');
+        $this->assertDatabaseHas('users', ['id' => $admin->id]);
+
+        $this->actingAs($admin)
+            ->delete(route('admin.users.destroy', $editor))
+            ->assertRedirect(route('admin.users.index'));
+        $this->assertDatabaseMissing('users', ['id' => $editor->id]);
+    }
+
+    public function test_paginasi_daftar_admin(): void
+    {
+        $admin = User::factory()->admin()->create();
+
+        foreach (range(1, 11) as $number) {
+            Facility::factory()->create([
+                'name' => 'Fasilitas Ke-'.str_pad((string) $number, 2, '0', STR_PAD_LEFT),
+            ]);
+        }
+
+        $this->actingAs($admin)
+            ->get(route('admin.facilities.index'))
+            ->assertOk()
+            ->assertSee('Fasilitas Ke-01')
+            ->assertDontSee('Fasilitas Ke-11');
+
+        $this->actingAs($admin)
+            ->get(route('admin.facilities.index', ['page' => 2]))
+            ->assertOk()
+            ->assertSee('Fasilitas Ke-11')
+            ->assertDontSee('Fasilitas Ke-01');
+    }
+}
