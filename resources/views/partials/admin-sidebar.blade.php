@@ -60,14 +60,14 @@
         ],
         [
             'label' => 'Webinar',
-            'url' => '/admin/webinar',
+            'url' => route('admin.webinars.index'),
             'path' => '/admin/webinar',
             'gate' => 'manage-webinars',
             'icon' => 'M3 5h18v16H3zM3 10h18M8 3v4M16 3v4',
         ],
         [
             'label' => 'Pendaftar Webinar',
-            'url' => '/admin/pendaftar',
+            'url' => route('admin.registrations.index'),
             'path' => '/admin/pendaftar',
             'gate' => 'manage-registrations',
             'icon' => 'M16 11a4 4 0 1 0-8 0 4 4 0 0 0 8 0zM2 21c2-3.5 5-5 10-5s8 1.5 10 5M17 11a4 4 0 1 0-1.5-7.1M22 21c-.7-2-1.9-3.5-3.7-4.5',

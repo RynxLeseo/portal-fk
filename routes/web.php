@@ -5,9 +5,11 @@ use App\Http\Controllers\Admin\FacilityController as AdminFacilityController;
 use App\Http\Controllers\Admin\HeroSlideController;
 use App\Http\Controllers\Admin\PageController;
 use App\Http\Controllers\Admin\PostController;
+use App\Http\Controllers\Admin\RegistrationController as AdminRegistrationController;
 use App\Http\Controllers\Admin\SiteLinkController;
 use App\Http\Controllers\Admin\StudyProgramController as AdminStudyProgramController;
 use App\Http\Controllers\Admin\UserController;
+use App\Http\Controllers\Admin\WebinarController as AdminWebinarController;
 use App\Http\Controllers\Auth\LoginController;
 use App\Http\Controllers\FacilityController;
 use App\Http\Controllers\HomeController;
@@ -15,6 +17,7 @@ use App\Http\Controllers\ProfileController;
 use App\Http\Controllers\PublicPostController;
 use App\Http\Controllers\StudyProgramController;
 use App\Http\Controllers\WebinarController;
+use App\Http\Controllers\WebinarRegistrationController;
 use Illuminate\Support\Facades\Route;
 
 Route::get('/', HomeController::class)->name('home');
@@ -33,6 +36,9 @@ Route::get('/pengumuman/{slug}', [PublicPostController::class, 'pengumumanShow']
 
 Route::get('/webinar', [WebinarController::class, 'index'])->name('webinar.index');
 Route::get('/webinar/{slug}', [WebinarController::class, 'show'])->name('webinar.show');
+Route::post('/webinar/{slug}/daftar', [WebinarRegistrationController::class, 'store'])
+    ->middleware('throttle:5,1')
+    ->name('webinar.register.store');
 
 Route::middleware('guest')->group(function (): void {
     Route::get('/login', [LoginController::class, 'create'])->name('login');
@@ -98,6 +104,24 @@ Route::prefix('admin')
                 ->except(['show'])
                 ->parameters(['tautan' => 'siteLink'])
                 ->names('site-links');
+        });
+
+        Route::middleware('can:manage-webinars')->group(function (): void {
+            Route::get('/webinar/{webinar}/pendaftar', [AdminRegistrationController::class, 'index'])
+                ->name('webinars.registrations.index');
+
+            Route::resource('webinar', AdminWebinarController::class)
+                ->except(['show'])
+                ->parameters(['webinar' => 'webinar'])
+                ->names('webinars');
+        });
+
+        Route::middleware('can:manage-registrations')->group(function (): void {
+            Route::prefix('pendaftar')->name('registrations.')->group(function (): void {
+                Route::get('/', [AdminRegistrationController::class, 'index'])->name('index');
+                Route::patch('/{registration}/status', [AdminRegistrationController::class, 'updateStatus'])->name('update-status');
+                Route::delete('/{registration}', [AdminRegistrationController::class, 'destroy'])->name('destroy');
+            });
         });
 
         Route::middleware('can:manage-users')->group(function (): void {

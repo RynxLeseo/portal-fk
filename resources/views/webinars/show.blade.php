@@ -116,6 +116,33 @@
                 <aside class="rounded-xl border border-crimson/15 bg-white p-6 lg:sticky lg:top-28" aria-labelledby="form-pendaftaran-heading">
                     <h2 id="form-pendaftaran-heading" class="text-xl font-bold text-charcoal sm:text-2xl">Formulir Pendaftaran Webinar</h2>
 
+                    @if (session('status'))
+                        <p class="mt-4 flex items-start gap-2 rounded-lg bg-cream p-3 text-sm font-semibold text-charcoal ring-1 ring-crimson/25" role="status">
+                            <svg class="mt-0.5 h-5 w-5 shrink-0 text-crimson" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                                <circle cx="12" cy="12" r="9"/>
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M8.5 12.5l2.5 2.5 4.5-5"/>
+                            </svg>
+                            <span>{{ session('status') }}</span>
+                        </p>
+                    @endif
+
+                    @if ($errors->any())
+                        <div class="mt-4 rounded-lg bg-cream p-3 ring-1 ring-crimson/25" role="alert">
+                            <p class="flex items-start gap-2 text-sm font-bold text-crimson">
+                                <svg class="mt-0.5 h-5 w-5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                                    <circle cx="12" cy="12" r="9"/>
+                                    <path stroke-linecap="round" d="M12 8v5m0 3.5v.5"/>
+                                </svg>
+                                <span>Pendaftaran belum dapat disimpan. Periksa kembali:</span>
+                            </p>
+                            <ul class="mt-2 list-disc space-y-1 pl-9 text-sm text-charcoal">
+                                @foreach ($errors->all() as $error)
+                                    <li>{{ $error }}</li>
+                                @endforeach
+                            </ul>
+                        </div>
+                    @endif
+
                     @if ($statusKey === 'dibuka')
                         <p class="mt-3 text-sm leading-relaxed text-muted">
                             Pendaftaran dibuka sampai {{ $webinar->registration_deadline?->locale('id')->translatedFormat('d F Y') }}. Lengkapi data diri dengan benar.
@@ -146,44 +173,45 @@
                         </p>
                     @endif
 
-                    <form method="post" class="mt-6 space-y-4">
+                    <form method="post" action="{{ route('webinar.register.store', $webinar->slug) }}" class="mt-6 space-y-4">
+                        @csrf
+
                         <div>
                             <label for="name" class="mb-1.5 block text-sm font-semibold text-charcoal">Nama Lengkap</label>
-                            <input id="name" name="name" type="text" required disabled placeholder="Nama lengkap peserta" class="{{ $inputClasses }}">
+                            <input id="name" name="name" type="text" required @disabled($statusKey !== 'dibuka') value="{{ old('name') }}" placeholder="Nama lengkap peserta" class="{{ $inputClasses }}">
+                            @error('name') <p class="mt-1.5 text-sm font-semibold text-crimson">{{ $message }}</p> @enderror
                         </div>
 
                         <div>
                             <label for="email" class="mb-1.5 block text-sm font-semibold text-charcoal">Alamat Email</label>
-                            <input id="email" name="email" type="email" required disabled placeholder="nama@contoh.ac.id" class="{{ $inputClasses }}">
+                            <input id="email" name="email" type="email" required @disabled($statusKey !== 'dibuka') value="{{ old('email') }}" placeholder="nama@contoh.ac.id" class="{{ $inputClasses }}">
+                            @error('email') <p class="mt-1.5 text-sm font-semibold text-crimson">{{ $message }}</p> @enderror
                         </div>
 
                         <div>
                             <label for="phone" class="mb-1.5 block text-sm font-semibold text-charcoal">Nomor HP</label>
-                            <input id="phone" name="phone" type="tel" inputmode="tel" required disabled placeholder="08xxxxxxxxxx" class="{{ $inputClasses }}">
+                            <input id="phone" name="phone" type="tel" inputmode="tel" required @disabled($statusKey !== 'dibuka') value="{{ old('phone') }}" placeholder="08xxxxxxxxxx" class="{{ $inputClasses }}">
+                            @error('phone') <p class="mt-1.5 text-sm font-semibold text-crimson">{{ $message }}</p> @enderror
                         </div>
 
                         <div>
                             <label for="institution" class="mb-1.5 block text-sm font-semibold text-charcoal">Instansi</label>
-                            <input id="institution" name="institution" type="text" required disabled placeholder="Universitas / rumah sakit / institusi" class="{{ $inputClasses }}">
+                            <input id="institution" name="institution" type="text" required @disabled($statusKey !== 'dibuka') value="{{ old('institution') }}" placeholder="Universitas / rumah sakit / institusi" class="{{ $inputClasses }}">
+                            @error('institution') <p class="mt-1 text-sm font-semibold text-crimson">{{ $message }}</p> @enderror
                         </div>
 
                         <div>
                             <label for="participant_type" class="mb-1.5 block text-sm font-semibold text-charcoal">Kategori Peserta</label>
-                            <select id="participant_type" name="participant_type" required disabled class="{{ $inputClasses }}">
-                                <option value="" disabled selected>Pilih kategori peserta</option>
+                            <select id="participant_type" name="participant_type" required @disabled($statusKey !== 'dibuka') class="{{ $inputClasses }}">
+                                <option value="" disabled @selected(old('participant_type') === null)>Pilih kategori peserta</option>
                                 @foreach (\App\Models\Registration::PARTICIPANT_TYPES as $value => $label)
-                                    <option value="{{ $value }}">{{ $label }}</option>
+                                    <option value="{{ $value }}" @selected(old('participant_type') === $value)>{{ $label }}</option>
                                 @endforeach
                             </select>
+                            @error('participant_type') <p class="mt-1.5 text-sm font-semibold text-crimson">{{ $message }}</p> @enderror
                         </div>
 
-                        <x-button type="submit" variant="primary" disabled class="w-full">Daftar Webinar</x-button>
-
-                        @if ($statusKey === 'dibuka')
-                            <p class="text-xs leading-relaxed text-muted">
-                                Tombol pendaftaran akan diaktifkan pada tahap berikutnya.
-                            </p>
-                        @endif
+                        <x-button type="submit" variant="primary" :disabled="$statusKey !== 'dibuka'" class="w-full">Daftar Webinar</x-button>
                     </form>
                 </aside>
             </div>
