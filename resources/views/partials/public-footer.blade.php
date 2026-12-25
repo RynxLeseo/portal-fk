@@ -10,7 +10,7 @@
         ['label' => 'Fasilitas', 'url' => route('fasilitas.index')],
         ['label' => 'Berita', 'url' => route('berita.index')],
         ['label' => 'Pengumuman', 'url' => route('pengumuman.index')],
-        ['label' => 'Kalender Webinar', 'url' => '/webinar'],
+        ['label' => 'Kalender Webinar', 'url' => route('webinar.index')],
     ];
 @endphp
 

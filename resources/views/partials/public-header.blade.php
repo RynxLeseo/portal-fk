@@ -6,7 +6,7 @@
         ['label' => 'Fasilitas', 'url' => route('fasilitas.index'), 'path' => '/fasilitas'],
         ['label' => 'Berita', 'url' => route('berita.index'), 'path' => '/berita'],
         ['label' => 'Pengumuman', 'url' => route('pengumuman.index'), 'path' => '/pengumuman'],
-        ['label' => 'Kalender Webinar', 'url' => '/webinar', 'path' => '/webinar'],
+        ['label' => 'Kalender Webinar', 'url' => route('webinar.index'), 'path' => '/webinar'],
     ];
 
     $currentPath = '/'.trim(request()->path(), '/');
@@ -52,11 +52,11 @@
                 >{{ $item['label'] }}</a>
             @endforeach
 
-            <x-button href="/webinar" variant="primary" size="sm" class="ml-2">Daftar Webinar</x-button>
+            <x-button :href="route('webinar.index')" variant="primary" size="sm" class="ml-2">Daftar Webinar</x-button>
         </nav>
 
         <div class="flex items-center gap-2 lg:hidden">
-            <x-button href="/webinar" variant="primary" size="sm" class="hidden sm:inline-flex">Daftar Webinar</x-button>
+            <x-button :href="route('webinar.index')" variant="primary" size="sm" class="hidden sm:inline-flex">Daftar Webinar</x-button>
 
             <button
                 type="button"
@@ -98,7 +98,7 @@
                 @endforeach
 
                 <div class="pt-2 sm:hidden">
-                    <x-button href="/webinar" variant="primary" class="w-full" onclick="open = false">Daftar Webinar</x-button>
+                    <x-button :href="route('webinar.index')" variant="primary" class="w-full" onclick="open = false">Daftar Webinar</x-button>
                 </div>
             </nav>
         </div>

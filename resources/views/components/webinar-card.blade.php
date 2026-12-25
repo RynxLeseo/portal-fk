@@ -66,7 +66,7 @@
 
         <div class="mt-auto pt-5">
             @if ($webinar->is_published)
-                <x-button href="/webinar/{{ $webinar->slug }}" variant="primary" size="sm" class="w-full sm:w-auto">
+                <x-button :href="route('webinar.show', $webinar->slug)" variant="primary" size="sm" class="w-full sm:w-auto">
                     Lihat Detail
                 </x-button>
             @else
