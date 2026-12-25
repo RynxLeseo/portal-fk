@@ -1,0 +1,1 @@
+Buat versi mobile lebar 360 px untuk Beranda, Kalender webinar, dan Detail webinar. Navbar menjadi menu hamburger, kalender berubah menjadi daftar per tanggal, form satu kolom, tanpa scroll horizontal.
