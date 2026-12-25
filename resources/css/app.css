@@ -23,3 +23,38 @@ html {
 body {
     @apply bg-white font-sans text-charcoal antialiased;
 }
+
+/* Isi konten dari admin (body HTML pada posts/pages) */
+.content-body {
+    @apply text-base leading-8 text-charcoal [overflow-wrap:anywhere];
+}
+
+.content-body p {
+    @apply mb-4;
+}
+
+.content-body h2,
+.content-body h3 {
+    @apply mb-3 mt-6 text-xl font-bold text-charcoal;
+}
+
+.content-body ul,
+.content-body ol {
+    @apply mb-4 ml-6;
+}
+
+.content-body ul {
+    @apply list-disc;
+}
+
+.content-body ol {
+    @apply list-decimal;
+}
+
+.content-body a {
+    @apply font-semibold text-crimson underline;
+}
+
+.content-body img {
+    @apply my-4 h-auto max-w-full rounded-xl;
+}

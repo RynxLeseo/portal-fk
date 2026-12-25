@@ -4,12 +4,12 @@
         : collect();
 
     $footerNavigation = [
-        ['label' => 'Beranda', 'url' => '/'],
-        ['label' => 'Profil', 'url' => '/profil'],
-        ['label' => 'Program Studi', 'url' => '/program-studi'],
-        ['label' => 'Fasilitas', 'url' => '/fasilitas'],
-        ['label' => 'Berita', 'url' => '/berita'],
-        ['label' => 'Pengumuman', 'url' => '/pengumuman'],
+        ['label' => 'Beranda', 'url' => route('home')],
+        ['label' => 'Profil', 'url' => route('profil')],
+        ['label' => 'Program Studi', 'url' => route('program-studi.index')],
+        ['label' => 'Fasilitas', 'url' => route('fasilitas.index')],
+        ['label' => 'Berita', 'url' => route('berita.index')],
+        ['label' => 'Pengumuman', 'url' => route('pengumuman.index')],
         ['label' => 'Kalender Webinar', 'url' => '/webinar'],
     ];
 @endphp

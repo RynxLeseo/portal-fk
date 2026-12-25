@@ -1,11 +1,11 @@
 @php
     $navigation = [
-        ['label' => 'Beranda', 'url' => '/', 'path' => '/'],
-        ['label' => 'Profil', 'url' => '/profil', 'path' => '/profil'],
-        ['label' => 'Program Studi', 'url' => '/program-studi', 'path' => '/program-studi'],
-        ['label' => 'Fasilitas', 'url' => '/fasilitas', 'path' => '/fasilitas'],
-        ['label' => 'Berita', 'url' => '/berita', 'path' => '/berita'],
-        ['label' => 'Pengumuman', 'url' => '/pengumuman', 'path' => '/pengumuman'],
+        ['label' => 'Beranda', 'url' => route('home'), 'path' => '/'],
+        ['label' => 'Profil', 'url' => route('profil'), 'path' => '/profil'],
+        ['label' => 'Program Studi', 'url' => route('program-studi.index'), 'path' => '/program-studi'],
+        ['label' => 'Fasilitas', 'url' => route('fasilitas.index'), 'path' => '/fasilitas'],
+        ['label' => 'Berita', 'url' => route('berita.index'), 'path' => '/berita'],
+        ['label' => 'Pengumuman', 'url' => route('pengumuman.index'), 'path' => '/pengumuman'],
         ['label' => 'Kalender Webinar', 'url' => '/webinar', 'path' => '/webinar'],
     ];
 

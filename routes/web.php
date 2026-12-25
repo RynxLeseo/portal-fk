@@ -1,28 +1,22 @@
 <?php
 
-use App\Models\Registration;
-use App\Models\Webinar;
+use App\Http\Controllers\FacilityController;
+use App\Http\Controllers\HomeController;
+use App\Http\Controllers\ProfileController;
+use App\Http\Controllers\PublicPostController;
+use App\Http\Controllers\StudyProgramController;
 use Illuminate\Support\Facades\Route;
-use Illuminate\Support\Facades\Schema;
 
-Route::get('/', function () {
-    $webinar = null;
-    $registeredCount = null;
+Route::get('/', HomeController::class)->name('home');
+Route::get('/profil', ProfileController::class)->name('profil');
 
-    if (Schema::hasTable('webinars')) {
-        $webinar = Webinar::query()
-            ->where('is_published', true)
-            ->where('starts_at', '>=', now())
-            ->orderBy('starts_at')
-            ->first();
+Route::get('/program-studi', [StudyProgramController::class, 'index'])->name('program-studi.index');
+Route::get('/program-studi/{slug}', [StudyProgramController::class, 'show'])->name('program-studi.show');
 
-        if ($webinar !== null && Schema::hasTable('registrations')) {
-            $registeredCount = Registration::query()
-                ->where('webinar_id', $webinar->id)
-                ->where('status', Registration::STATUS_TERDAFTAR)
-                ->count();
-        }
-    }
+Route::get('/fasilitas', [FacilityController::class, 'index'])->name('fasilitas.index');
 
-    return view('preview', compact('webinar', 'registeredCount'));
-});
+Route::get('/berita', [PublicPostController::class, 'beritaIndex'])->name('berita.index');
+Route::get('/berita/{slug}', [PublicPostController::class, 'beritaShow'])->name('berita.show');
+
+Route::get('/pengumuman', [PublicPostController::class, 'pengumumanIndex'])->name('pengumuman.index');
+Route::get('/pengumuman/{slug}', [PublicPostController::class, 'pengumumanShow'])->name('pengumuman.show');
