@@ -18,12 +18,7 @@
     <p class="form-hint">Format JPG, JPEG, PNG, atau WebP. Ukuran maksimal 2 MB.</p>
     @error('image') <p class="mt-1 text-sm font-semibold text-crimson">{{ $message }}</p> @enderror
 
-    @if ($isEditing && ! empty($facility->image))
-        @php
-            $currentImageUrl = str_starts_with($facility->image, 'http://') || str_starts_with($facility->image, 'https://')
-                ? $facility->image
-                : asset('storage/'.$facility->image);
-        @endphp
-        <img src="{{ $currentImageUrl }}" alt="Gambar fasilitas saat ini" class="mt-3 h-40 w-full max-w-sm rounded-lg border border-crimson/10 object-cover">
+    @if ($isEditing && $facility->image_url)
+        <img src="{{ $facility->image_url }}" alt="Gambar fasilitas saat ini" class="mt-3 h-40 w-full max-w-sm rounded-lg border border-crimson/10 object-cover">
     @endif
 </div>

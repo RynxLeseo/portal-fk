@@ -8,12 +8,15 @@ use App\Models\Webinar;
 use Illuminate\Database\UniqueConstraintViolationException;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Str;
 use Illuminate\Validation\ValidationException;
 
 class WebinarRegistrationController extends Controller
 {
     public function store(RegistrationRequest $request, string $slug): RedirectResponse
     {
+        $slug = Str::lower($slug);
+
         try {
             DB::transaction(function () use ($request, $slug): void {
                 $webinar = Webinar::query()

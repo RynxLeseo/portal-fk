@@ -357,4 +357,13 @@ class WebinarModuleTest extends TestCase
             ->assertSee('Pendaftar Ke-01')
             ->assertDontSee('Pendaftar Ke-11');
     }
+
+    public function test_filter_webinar_id_non_numerik_tidak_error(): void
+    {
+        $admin = User::factory()->admin()->create();
+
+        $this->actingAs($admin)
+            ->get(route('admin.registrations.index', ['webinar_id' => 'bukan-angka']))
+            ->assertOk();
+    }
 }

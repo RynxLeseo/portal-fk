@@ -4,19 +4,12 @@
 ])
 
 @php
-    $imageUrl = null;
-    if (! empty($post->image)) {
-        $imageUrl = str_starts_with($post->image, 'http://') || str_starts_with($post->image, 'https://')
-            ? $post->image
-            : asset('storage/'.$post->image);
-    }
-
     $excerpt = \Illuminate\Support\Str::limit(strip_tags($post->body), 140);
 @endphp
 
 <x-card {{ $attributes->merge(['class' => 'flex h-full min-w-0 flex-col']) }}>
-    @if ($imageUrl)
-        <img src="{{ $imageUrl }}" alt="Gambar {{ $post->title }}" class="h-44 w-full border-b border-crimson/10 object-cover">
+    @if ($post->image_url)
+        <img src="{{ $post->image_url }}" alt="Gambar {{ $post->title }}" class="h-44 w-full border-b border-crimson/10 object-cover">
     @else
         <div class="flex h-44 w-full items-center justify-center border-b border-crimson/10 bg-cream px-6 text-center" aria-hidden="true">
             <div>

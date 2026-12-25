@@ -40,13 +40,8 @@
                 <p class="form-hint">Format JPG, JPEG, PNG, atau WebP. Ukuran maksimal 2 MB.</p>
                 @error('image') <p class="mt-1 text-sm font-semibold text-crimson">{{ $message }}</p> @enderror
 
-                @if (! empty($page->image))
-                    @php
-                        $currentImageUrl = str_starts_with($page->image, 'http://') || str_starts_with($page->image, 'https://')
-                            ? $page->image
-                            : asset('storage/'.$page->image);
-                    @endphp
-                    <img src="{{ $currentImageUrl }}" alt="Gambar {{ $heading }} saat ini" class="mt-3 h-40 w-full max-w-sm rounded-lg border border-crimson/10 object-cover">
+                @if ($page->image_url)
+                    <img src="{{ $page->image_url }}" alt="Gambar {{ $heading }} saat ini" class="mt-3 h-40 w-full max-w-sm rounded-lg border border-crimson/10 object-cover">
                 @endif
             </div>
 

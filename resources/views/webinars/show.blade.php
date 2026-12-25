@@ -4,13 +4,6 @@
 
 @section('content')
     @php
-        $posterUrl = null;
-        if (! empty($webinar->poster)) {
-            $posterUrl = str_starts_with($webinar->poster, 'http://') || str_starts_with($webinar->poster, 'https://')
-                ? $webinar->poster
-                : asset('storage/'.$webinar->poster);
-        }
-
         $remainingQuota = $webinar->quota === null
             ? null
             : $webinar->remainingQuota($webinar->registrations_count);
@@ -35,8 +28,8 @@
 
         <div class="mt-8 grid min-w-0 gap-10 lg:grid-cols-12">
             <div class="min-w-0 lg:col-span-7">
-                @if ($posterUrl)
-                    <img src="{{ $posterUrl }}" alt="Poster webinar {{ $webinar->title }}" class="h-72 w-full rounded-xl border border-crimson/10 object-cover sm:h-96">
+                @if ($webinar->poster_url)
+                    <img src="{{ $webinar->poster_url }}" alt="Poster webinar {{ $webinar->title }}" class="h-72 w-full rounded-xl border border-crimson/10 object-cover sm:h-96">
                 @else
                     <div class="flex h-72 w-full items-center justify-center rounded-xl border border-crimson/10 bg-cream px-6 text-center sm:h-96" aria-hidden="true">
                         <div>

@@ -20,18 +20,9 @@
         @else
             <div class="mt-8 grid gap-6 md:grid-cols-2 lg:grid-cols-3">
                 @foreach ($studyPrograms as $studyProgram)
-                    @php
-                        $studyImageUrl = null;
-                        if (! empty($studyProgram->image)) {
-                            $studyImageUrl = str_starts_with($studyProgram->image, 'http://') || str_starts_with($studyProgram->image, 'https://')
-                                ? $studyProgram->image
-                                : asset('storage/'.$studyProgram->image);
-                        }
-                    @endphp
-
                     <x-card class="flex h-full min-w-0 flex-col">
-                        @if ($studyImageUrl)
-                            <img src="{{ $studyImageUrl }}" alt="Gambar {{ $studyProgram->name }}" class="h-44 w-full border-b border-crimson/10 object-cover">
+                        @if ($studyProgram->image_url)
+                            <img src="{{ $studyProgram->image_url }}" alt="Gambar {{ $studyProgram->name }}" class="h-44 w-full border-b border-crimson/10 object-cover">
                         @else
                             <div class="flex h-44 w-full items-center justify-center border-b border-crimson/10 bg-cream px-6 text-center" aria-hidden="true">
                                 <p class="text-sm font-semibold text-crimson">Program Studi</p>

@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Models\Post;
 use Illuminate\Http\Request;
+use Illuminate\Support\Str;
 use Illuminate\View\View;
 
 class PublicPostController extends Controller
@@ -75,7 +76,7 @@ class PublicPostController extends Controller
         return Post::query()
             ->published()
             ->where('type', $type)
-            ->where('slug', $slug)
+            ->where('slug', Str::lower($slug))
             ->with('user')
             ->firstOrFail();
     }

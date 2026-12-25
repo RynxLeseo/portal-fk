@@ -16,7 +16,8 @@ class RegistrationController extends Controller
     {
         $search = trim((string) $request->query('q', ''));
         $status = (string) $request->query('status', '');
-        $webinarId = $webinar?->id ?? $request->query('webinar_id');
+        $rawWebinarId = $request->query('webinar_id');
+        $webinarId = $webinar?->id ?? (is_numeric($rawWebinarId) ? (int) $rawWebinarId : null);
 
         $registrations = Registration::query()
             ->with('webinar')

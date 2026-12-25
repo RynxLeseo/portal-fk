@@ -14,13 +14,8 @@
         <h1 class="mt-2 text-3xl font-bold text-charcoal sm:text-4xl">{{ $page?->title ?? 'Visi dan Misi' }}</h1>
 
         @if ($page)
-            @if (! empty($page->image))
-                @php
-                    $pageImageUrl = str_starts_with($page->image, 'http://') || str_starts_with($page->image, 'https://')
-                        ? $page->image
-                        : asset('storage/'.$page->image);
-                @endphp
-                <img src="{{ $pageImageUrl }}" alt="Gambar {{ $page->title }}" class="mt-8 h-64 w-full rounded-xl border border-crimson/10 object-cover sm:h-80">
+            @if ($page->image_url)
+                <img src="{{ $page->image_url }}" alt="Gambar {{ $page->title }}" class="mt-8 h-64 w-full rounded-xl border border-crimson/10 object-cover sm:h-80">
             @endif
 
             <div class="content-body mt-8 max-w-4xl">

@@ -4,13 +4,6 @@
 ])
 
 @php
-    $posterUrl = null;
-    if (! empty($webinar->poster)) {
-        $posterUrl = str_starts_with($webinar->poster, 'http://') || str_starts_with($webinar->poster, 'https://')
-            ? $webinar->poster
-            : asset('storage/'.$webinar->poster);
-    }
-
     $statusKey = $webinar->statusKey($registeredCount);
     $remaining = $webinar->quota === null
         ? null
@@ -18,8 +11,8 @@
 @endphp
 
 <x-card {{ $attributes->merge(['class' => 'flex h-full flex-col']) }}>
-    @if ($posterUrl)
-        <img src="{{ $posterUrl }}" alt="Poster webinar {{ $webinar->title }}" class="h-44 w-full border-b border-crimson/10 object-cover">
+    @if ($webinar->poster_url)
+        <img src="{{ $webinar->poster_url }}" alt="Poster webinar {{ $webinar->title }}" class="h-44 w-full border-b border-crimson/10 object-cover">
     @else
         <div class="flex h-44 w-full items-center justify-center border-b border-crimson/10 bg-cream px-6 text-center" aria-hidden="true">
             <div>

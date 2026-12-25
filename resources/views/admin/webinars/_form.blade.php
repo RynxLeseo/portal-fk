@@ -25,13 +25,8 @@
     <p class="form-hint">Format JPG, JPEG, PNG, atau WebP. Ukuran maksimal 2 MB.</p>
     @error('poster') <p class="mt-1 text-sm font-semibold text-crimson">{{ $message }}</p> @enderror
 
-    @if ($isEditing && ! empty($webinar->poster))
-        @php
-            $currentPosterUrl = str_starts_with($webinar->poster, 'http://') || str_starts_with($webinar->poster, 'https://')
-                ? $webinar->poster
-                : asset('storage/'.$webinar->poster);
-        @endphp
-        <img src="{{ $currentPosterUrl }}" alt="Poster webinar saat ini" class="mt-3 h-44 w-full max-w-sm rounded-lg border border-crimson/10 object-cover">
+    @if ($isEditing && $webinar->poster_url)
+        <img src="{{ $webinar->poster_url }}" alt="Poster webinar saat ini" class="mt-3 h-44 w-full max-w-sm rounded-lg border border-crimson/10 object-cover">
     @endif
 </div>
 

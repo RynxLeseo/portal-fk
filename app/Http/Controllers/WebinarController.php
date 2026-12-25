@@ -6,6 +6,7 @@ use App\Models\Registration;
 use App\Models\Webinar;
 use Carbon\Carbon;
 use Illuminate\Http\Request;
+use Illuminate\Support\Str;
 use Illuminate\View\View;
 
 class WebinarController extends Controller
@@ -43,7 +44,7 @@ class WebinarController extends Controller
     {
         $webinar = Webinar::query()
             ->where('is_published', true)
-            ->where('slug', $slug)
+            ->where('slug', Str::lower($slug))
             ->withCount([
                 'registrations as registrations_count' => fn ($query) => $query
                     ->where('status', Registration::STATUS_TERDAFTAR),

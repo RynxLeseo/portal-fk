@@ -13,6 +13,9 @@ class UserSeeder extends Seeder
         $admin = config('portal.admin');
         $editor = config('portal.editor');
 
+        $admin['email'] = isset($admin['email']) ? strtolower(trim((string) $admin['email'])) : null;
+        $editor['email'] = isset($editor['email']) ? strtolower(trim((string) $editor['email'])) : null;
+
         if (empty($admin['email']) || empty($admin['password']) || empty($editor['email']) || empty($editor['password'])) {
             throw new \RuntimeException(
                 'Isi SEED_ADMIN_EMAIL, SEED_ADMIN_PASSWORD, SEED_EDITOR_EMAIL, dan SEED_EDITOR_PASSWORD di .env sebelum menjalankan seeder.'

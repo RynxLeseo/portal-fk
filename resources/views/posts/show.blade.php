@@ -26,13 +26,8 @@
                 @endif
             </p>
 
-            @if (! empty($post->image))
-                @php
-                    $postImageUrl = str_starts_with($post->image, 'http://') || str_starts_with($post->image, 'https://')
-                        ? $post->image
-                        : asset('storage/'.$post->image);
-                @endphp
-                <img src="{{ $postImageUrl }}" alt="Gambar {{ $post->title }}" class="mt-8 h-64 w-full rounded-xl border border-crimson/10 object-cover sm:h-96">
+            @if ($post->image_url)
+                <img src="{{ $post->image_url }}" alt="Gambar {{ $post->title }}" class="mt-8 h-64 w-full rounded-xl border border-crimson/10 object-cover sm:h-96">
             @endif
 
             <div class="content-body mt-8">

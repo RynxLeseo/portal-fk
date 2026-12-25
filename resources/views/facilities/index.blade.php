@@ -20,18 +20,9 @@
         @else
             <div class="mt-8 grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
                 @foreach ($facilities as $facility)
-                    @php
-                        $facilityImageUrl = null;
-                        if (! empty($facility->image)) {
-                            $facilityImageUrl = str_starts_with($facility->image, 'http://') || str_starts_with($facility->image, 'https://')
-                                ? $facility->image
-                                : asset('storage/'.$facility->image);
-                        }
-                    @endphp
-
                     <x-card class="h-full min-w-0">
-                        @if ($facilityImageUrl)
-                            <img src="{{ $facilityImageUrl }}" alt="Gambar {{ $facility->name }}" class="h-44 w-full border-b border-crimson/10 object-cover">
+                        @if ($facility->image_url)
+                            <img src="{{ $facility->image_url }}" alt="Gambar {{ $facility->name }}" class="h-44 w-full border-b border-crimson/10 object-cover">
                         @else
                             <div class="flex h-44 w-full items-center justify-center border-b border-crimson/10 bg-cream px-6 text-center" aria-hidden="true">
                                 <p class="text-sm font-semibold text-crimson">Fasilitas</p>

@@ -12,13 +12,8 @@
             <span aria-current="page" class="font-semibold text-charcoal">{{ $studyProgram->name }}</span>
         </nav>
 
-        @if (! empty($studyProgram->image))
-            @php
-                $studyImageUrl = str_starts_with($studyProgram->image, 'http://') || str_starts_with($studyProgram->image, 'https://')
-                    ? $studyProgram->image
-                    : asset('storage/'.$studyProgram->image);
-            @endphp
-            <img src="{{ $studyImageUrl }}" alt="Gambar {{ $studyProgram->name }}" class="mt-8 h-64 w-full rounded-xl border border-crimson/10 object-cover sm:h-96">
+        @if ($studyProgram->image_url)
+            <img src="{{ $studyProgram->image_url }}" alt="Gambar {{ $studyProgram->name }}" class="mt-8 h-64 w-full rounded-xl border border-crimson/10 object-cover sm:h-96">
         @endif
 
         <span class="mt-8 inline-flex rounded-full bg-cream px-3 py-1 text-xs font-semibold text-crimson ring-1 ring-crimson/20">{{ $studyProgram->degree }}</span>

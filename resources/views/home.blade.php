@@ -10,18 +10,9 @@
             x-data="{ active: 0, count: {{ $heroSlides->count() }} }"
         >
             @foreach ($heroSlides as $slide)
-                @php
-                    $slideImageUrl = null;
-                    if (! empty($slide->image)) {
-                        $slideImageUrl = str_starts_with($slide->image, 'http://') || str_starts_with($slide->image, 'https://')
-                            ? $slide->image
-                            : asset('storage/'.$slide->image);
-                    }
-                @endphp
-
                 <div x-show="active === {{ $loop->index }}" x-transition.opacity.duration.240ms @class(['relative', 'hidden' => ! $loop->first])>
-                    @if ($slideImageUrl)
-                        <img src="{{ $slideImageUrl }}" alt="" class="absolute inset-0 h-full w-full object-cover">
+                    @if ($slide->image_url)
+                        <img src="{{ $slide->image_url }}" alt="" class="absolute inset-0 h-full w-full object-cover">
                         <div class="absolute inset-0 bg-crimson/80" aria-hidden="true"></div>
                     @endif
 
@@ -90,16 +81,11 @@
     @if ($sambutan)
         <section class="mx-auto w-full max-w-7xl px-4 py-12 sm:px-6 lg:px-8 lg:py-16" aria-labelledby="sambutan-heading">
             <div class="grid min-w-0 gap-8 md:grid-cols-3">
-                @if (! empty($sambutan->image))
-                    @php
-                        $sambutanImageUrl = str_starts_with($sambutan->image, 'http://') || str_starts_with($sambutan->image, 'https://')
-                            ? $sambutan->image
-                            : asset('storage/'.$sambutan->image);
-                    @endphp
-                    <img src="{{ $sambutanImageUrl }}" alt="Gambar {{ $sambutan->title }}" class="h-64 w-full rounded-xl border border-crimson/10 object-cover md:col-span-1">
+                @if ($sambutan->image_url)
+                    <img src="{{ $sambutan->image_url }}" alt="Gambar {{ $sambutan->title }}" class="h-64 w-full rounded-xl border border-crimson/10 object-cover md:col-span-1">
                 @endif
 
-                <div class="min-w-0 {{ ! empty($sambutan->image) ? 'md:col-span-2' : 'md:col-span-3' }}">
+                <div class="min-w-0 {{ $sambutan->image_url ? 'md:col-span-2' : 'md:col-span-3' }}">
                     <p class="text-sm font-bold uppercase tracking-wide text-crimson">Sambutan Dekan</p>
                     <h2 id="sambutan-heading" class="mt-2 text-2xl font-bold text-charcoal sm:text-3xl">{{ $sambutan->title }}</h2>
                     <div class="content-body mt-4 max-w-3xl">
@@ -175,18 +161,9 @@
 
                 <div class="mt-8 grid gap-6 md:grid-cols-2">
                     @foreach ($studyPrograms as $studyProgram)
-                        @php
-                            $studyImageUrl = null;
-                            if (! empty($studyProgram->image)) {
-                                $studyImageUrl = str_starts_with($studyProgram->image, 'http://') || str_starts_with($studyProgram->image, 'https://')
-                                    ? $studyProgram->image
-                                    : asset('storage/'.$studyProgram->image);
-                            }
-                        @endphp
-
                         <x-card class="flex h-full min-w-0 flex-col">
-                            @if ($studyImageUrl)
-                                <img src="{{ $studyImageUrl }}" alt="Gambar {{ $studyProgram->name }}" class="h-44 w-full border-b border-crimson/10 object-cover">
+                            @if ($studyProgram->image_url)
+                                <img src="{{ $studyProgram->image_url }}" alt="Gambar {{ $studyProgram->name }}" class="h-44 w-full border-b border-crimson/10 object-cover">
                             @else
                                 <div class="flex h-44 w-full items-center justify-center border-b border-crimson/10 bg-cream px-6 text-center" aria-hidden="true">
                                     <p class="text-sm font-semibold text-crimson">Program Studi</p>
@@ -216,18 +193,9 @@
 
             <div class="mt-8 grid gap-6 sm:grid-cols-2 lg:grid-cols-4">
                 @foreach ($facilities as $facility)
-                    @php
-                        $facilityImageUrl = null;
-                        if (! empty($facility->image)) {
-                            $facilityImageUrl = str_starts_with($facility->image, 'http://') || str_starts_with($facility->image, 'https://')
-                                ? $facility->image
-                                : asset('storage/'.$facility->image);
-                        }
-                    @endphp
-
                     <x-card class="h-full min-w-0">
-                        @if ($facilityImageUrl)
-                            <img src="{{ $facilityImageUrl }}" alt="Gambar {{ $facility->name }}" class="h-40 w-full border-b border-crimson/10 object-cover">
+                        @if ($facility->image_url)
+                            <img src="{{ $facility->image_url }}" alt="Gambar {{ $facility->name }}" class="h-40 w-full border-b border-crimson/10 object-cover">
                         @else
                             <div class="flex h-40 w-full items-center justify-center border-b border-crimson/10 bg-cream px-6 text-center" aria-hidden="true">
                                 <p class="text-sm font-semibold text-crimson">Fasilitas</p>

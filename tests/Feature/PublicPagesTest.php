@@ -179,4 +179,24 @@ class PublicPagesTest extends TestCase
             ->assertOk()
             ->assertSee('Laboratorium Klinik Uji');
     }
+
+    public function test_detail_dengan_slug_huruf_besar_tetap_ditemukan(): void
+    {
+        Post::factory()->berita()->terbit()->create([
+            'title' => 'Berita Slug Huruf Besar',
+            'slug' => 'berita-slug-huruf-besar',
+        ]);
+        StudyProgram::factory()->create([
+            'name' => 'Program Studi Slug Uji',
+            'slug' => 'program-studi-slug-uji',
+        ]);
+
+        $this->get('/berita/BERITA-SLUG-HURUF-BESAR')
+            ->assertOk()
+            ->assertSee('Berita Slug Huruf Besar');
+
+        $this->get('/program-studi/PROGRAM-STUDI-SLUG-UJI')
+            ->assertOk()
+            ->assertSee('Program Studi Slug Uji');
+    }
 }

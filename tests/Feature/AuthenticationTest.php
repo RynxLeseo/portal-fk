@@ -174,4 +174,16 @@ class AuthenticationTest extends TestCase
             'password' => 'rahasia-admin-uji',
         ])->assertRedirect(route('admin.dashboard'));
     }
+
+    public function test_login_dengan_huruf_besar_pada_email(): void
+    {
+        $user = User::factory()->admin()->create(['email' => 'admin-huruf-besar@ujang.ac.id']);
+
+        $this->post(route('login.store'), [
+            'email' => 'ADMIN-HURUF-BESAR@UJANG.AC.ID',
+            'password' => 'password',
+        ])->assertRedirect(route('admin.dashboard'));
+
+        $this->assertAuthenticatedAs($user);
+    }
 }
