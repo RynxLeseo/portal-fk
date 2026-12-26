@@ -64,6 +64,14 @@ class PublicPagesTest extends TestCase
             ->assertDontSee('Webinar Draf Beranda');
     }
 
+    public function test_landing_page_memiliki_pilihan_masuk_admin(): void
+    {
+        $this->get('/')
+            ->assertOk()
+            ->assertSee('Masuk Admin')
+            ->assertSee(route('login'), false);
+    }
+
     public function test_berita_draf_tidak_tampil_dan_detailnya_404(): void
     {
         $published = Post::factory()->berita()->terbit()->create([

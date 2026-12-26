@@ -9,6 +9,9 @@
         ['label' => 'Kalender Webinar', 'url' => route('webinar.index'), 'path' => '/webinar'],
     ];
 
+    $adminEntryUrl = auth()->check() ? route('admin.dashboard') : route('login');
+    $adminEntryLabel = auth()->check() ? 'Dashboard Admin' : 'Masuk Admin';
+
     $currentPath = '/'.trim(request()->path(), '/');
     if ($currentPath === '//') {
         $currentPath = '/';
@@ -51,6 +54,14 @@
                     @if($isActive($item['path'])) aria-current="page" @endif
                 >{{ $item['label'] }}</a>
             @endforeach
+
+            <a href="{{ $adminEntryUrl }}" class="ml-1 inline-flex items-center gap-1.5 rounded-md px-3 py-2 text-sm font-semibold text-crimson transition-colors hover:bg-cream">
+                <svg class="h-4 w-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                    <circle cx="12" cy="8" r="3.5"/>
+                    <path stroke-linecap="round" d="M5 20c1.2-3.2 3.8-5 7-5s5.8 1.8 7 5"/>
+                </svg>
+                {{ $adminEntryLabel }}
+            </a>
 
             <x-button :href="route('webinar.index')" variant="primary" size="sm" class="ml-2">Daftar Webinar</x-button>
         </nav>
@@ -96,6 +107,18 @@
                         @if($isActive($item['path'])) aria-current="page" @endif
                     >{{ $item['label'] }}</a>
                 @endforeach
+
+                <a
+                    href="{{ $adminEntryUrl }}"
+                    @click="open = false"
+                    class="flex items-center gap-2 rounded-md px-4 py-3 text-base font-semibold text-crimson hover:bg-cream"
+                >
+                    <svg class="h-5 w-5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                        <circle cx="12" cy="8" r="3.5"/>
+                        <path stroke-linecap="round" d="M5 20c1.2-3.2 3.8-5 7-5s5.8 1.8 7 5"/>
+                    </svg>
+                    {{ $adminEntryLabel }}
+                </a>
 
                 <div class="pt-2 sm:hidden">
                     <x-button :href="route('webinar.index')" variant="primary" class="w-full" onclick="open = false">Daftar Webinar</x-button>

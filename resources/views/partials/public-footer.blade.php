@@ -11,6 +11,7 @@
         ['label' => 'Berita', 'url' => route('berita.index')],
         ['label' => 'Pengumuman', 'url' => route('pengumuman.index')],
         ['label' => 'Kalender Webinar', 'url' => route('webinar.index')],
+        ['label' => auth()->check() ? 'Dashboard Admin' : 'Masuk Admin', 'url' => auth()->check() ? route('admin.dashboard') : route('login')],
     ];
 @endphp
 
