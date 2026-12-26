@@ -23,6 +23,7 @@ class PostSeeder extends Seeder
                 'is_published' => true,
                 'published_at' => now()->subDays(2),
                 'body' => '<p>Fakultas Kedokteran Universitas Jagat Nusantara Gerhana menyelenggarakan webinar pencegahan penyakit tropis sebagai bagian dari rangkaian kegiatan ilmiah tahun akademik.</p><p>Webinar ini menghadirkan pembicara dari bidang penyakit dalam dan kesehatan masyarakat serta diikuti oleh mahasiswa, dokter, dan tenaga kesehatan dari berbagai institusi.</p>',
+                'image' => 'posts/05-poster-webinar-kedokteran-tropis.jpg',
             ],
             [
                 'title' => 'Mahasiswa FK UJANG Ikuti Bakti Sosial Pemeriksaan Kesehatan Masyarakat',
@@ -30,6 +31,7 @@ class PostSeeder extends Seeder
                 'is_published' => true,
                 'published_at' => now()->subDays(6),
                 'body' => '<p>Mahasiswa Fakultas Kedokteran UJANG mengikuti bakti sosial pemeriksaan kesehatan dasar bagi warga sebagai wujud pengabdian kepada masyarakat.</p><p>Kegiatan ini juga menjadi pembelajaran lapangan bagi mahasiswa dalam berkomunikasi dengan masyarakat dan mengenali masalah kesehatan komunitas.</p>',
+                'image' => 'posts/06-pelantikan-dokter-baru-fk-ujang.jpg',
             ],
             [
                 'title' => 'Pengisian Kartu Rencana Studi Semester Genap Dibuka',
@@ -37,6 +39,7 @@ class PostSeeder extends Seeder
                 'is_published' => true,
                 'published_at' => now()->subDays(1),
                 'body' => '<p>Pengisian Kartu Rencana Studi (KRS) semester genap dibuka melalui SIAKAD. Mahasiswa diminta memeriksa jadwal pengisian dan berkonsultasi dengan dosen wali apabila terdapat kendala.</p><p>Mahasiswa yang belum menyelesaikan kewajiban administrasi semester sebelumnya agar segera menghubungi bagian akademik fakultas.</p>',
+                'image' => 'posts/01-gedung-fakultas-kedokteran-ujang.jpg',
             ],
             [
                 'title' => 'Penyesuaian Jam Layanan Perpustakaan Medika',

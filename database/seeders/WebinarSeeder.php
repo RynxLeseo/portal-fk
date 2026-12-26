@@ -22,6 +22,7 @@ class WebinarSeeder extends Seeder
                 'quota' => 100,
                 'registration_deadline' => now()->addDays(5)->setTime(23, 59),
                 'is_published' => true,
+                'poster' => 'webinars/05-poster-webinar-kedokteran-tropis.jpg',
                 'registrations' => [
                     ['name' => 'Nabila Putri Ramadhani', 'email' => 'nabila.putri@example.com', 'phone' => '081234567801', 'institution' => 'Universitas Jagat Nusantara Gerhana', 'participant_type' => Registration::TYPE_MAHASISWA, 'status' => Registration::STATUS_TERDAFTAR],
                     ['name' => 'dr. Bambang Setiawan', 'email' => 'bambang.setiawan@example.com', 'phone' => '081234567802', 'institution' => 'RSUD Kota Nusantara', 'participant_type' => Registration::TYPE_DOKTER, 'status' => Registration::STATUS_TERDAFTAR],
@@ -38,6 +39,7 @@ class WebinarSeeder extends Seeder
                 'quota' => null,
                 'registration_deadline' => now()->addDays(12)->setTime(23, 59),
                 'is_published' => true,
+                'poster' => 'webinars/04-poster-simposium-kardiologi-klinis.jpg',
                 'registrations' => [
                     ['name' => 'Rizky Pratama', 'email' => 'rizky.pratama@example.com', 'phone' => '081234567804', 'institution' => 'RSUD Kota Nusantara', 'participant_type' => Registration::TYPE_DOKTER, 'status' => Registration::STATUS_TERDAFTAR],
                 ],
