@@ -334,6 +334,86 @@ class AdminCrudTest extends TestCase
         $this->assertDatabaseMissing('users', ['id' => $editor->id]);
     }
 
+    public function test_edit_berita_ganti_gambar_dengan_gambar_lama_kosong_eksternal_dan_hilang(): void
+    {
+        $disk = config('filesystems.default');
+        Storage::fake($disk);
+
+        $admin = User::factory()->admin()->create();
+        $png = base64_decode('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8Xw8AAwMCAO+ip1sAAAAASUVORK5CYII=');
+
+        $berita = Post::factory()->berita()->create([
+            'title' => 'Berita Terbit',
+            'slug' => 'berita-terbit',
+            'is_published' => true,
+            'published_at' => '2026-01-02 03:04:05',
+            'image' => null,
+        ]);
+
+        $payload = fn (string $file): array => [
+            'title' => 'Berita Terbit',
+            'body' => '<p>Isi diperbarui.</p>',
+            'is_published' => '1',
+            'published_at' => '2026-01-02T03:04',
+            'image' => UploadedFile::fake()->createWithContent($file, $png),
+        ];
+
+        // Gambar lama null, judul tetap (slug tidak berubah), tanggal ala datetime-local.
+        $this->actingAs($admin)
+            ->put(route('admin.berita.update', $berita), $payload('satu.png'))
+            ->assertRedirect(route('admin.berita.index'));
+
+        $berita->refresh();
+        $this->assertSame('berita-terbit', $berita->slug);
+        $this->assertSame('2026-01-02 03:04:00', $berita->published_at->format('Y-m-d H:i:s'));
+        $this->assertNotEmpty($berita->image);
+        Storage::disk($disk)->assertExists($berita->image);
+
+        // Gambar lama berupa URL eksternal (data seed lama) tidak ikut dihapus dari disk.
+        $berita->forceFill(['image' => 'https://example.com/gambar-lama.jpg'])->save();
+        $this->actingAs($admin)
+            ->put(route('admin.berita.update', $berita), $payload('dua.png'))
+            ->assertRedirect(route('admin.berita.index'));
+
+        // Path gambar lama tercatat di database tetapi berkasnya sudah tidak ada di disk.
+        $berita->forceFill(['image' => 'posts/sudah-tidak-ada.jpg'])->save();
+        $this->actingAs($admin)
+            ->put(route('admin.berita.update', $berita), $payload('tiga.png'))
+            ->assertRedirect(route('admin.berita.index'));
+
+        $berita->refresh();
+        $this->assertSame('<p>Isi diperbarui.</p>', $berita->body);
+        Storage::disk($disk)->assertExists($berita->image);
+    }
+
+    public function test_penghapusan_gambar_lama_yang_gagal_tidak_menghasilkan_error(): void
+    {
+        $subject = new class
+        {
+            use \App\Http\Controllers\Concerns\InteractsWithImages;
+
+            public function hapusLama(?string $path): void
+            {
+                $this->deleteStoredImage($path);
+            }
+        };
+
+        $storage = \Mockery::mock();
+        $storage->shouldReceive('delete')
+            ->once()
+            ->with('posts/gambar-lama.jpg')
+            ->andThrow(new \RuntimeException('Penyimpanan tidak tersedia.'));
+        Storage::swap($storage);
+
+        // Delete yang throw (mis. S3 di produksi) ditelan trait; path kosong/URL dilewati.
+        $subject->hapusLama('posts/gambar-lama.jpg');
+        $subject->hapusLama(null);
+        $subject->hapusLama('');
+        $subject->hapusLama('https://example.com/gambar.jpg');
+
+        $this->addToAssertionCount(1);
+    }
+
     public function test_paginasi_daftar_admin(): void
     {
         $admin = User::factory()->admin()->create();
