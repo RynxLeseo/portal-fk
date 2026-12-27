@@ -14,9 +14,12 @@ class UniqueSlug
         $counter = 2;
 
         while (
+            // Jangan pakai whereKeyNot(): pada Query Builder DB::table()
+            // method itu tidak ada dan diterjemahkan menjadi kolom "key_not"
+            // (SQLSTATE 42703 di PostgreSQL); whereKeyNot hanya milik Eloquent Builder.
             DB::table($table)
                 ->where($column, $slug)
-                ->when($ignoreId !== null, fn ($query) => $query->whereKeyNot($ignoreId))
+                ->when($ignoreId !== null, fn ($query) => $query->where('id', '!=', $ignoreId))
                 ->exists()
         ) {
             $slug = $base.'-'.$counter;

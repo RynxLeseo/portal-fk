@@ -521,6 +521,60 @@ class AdminCrudTest extends TestCase
         $subject->simpan(UploadedFile::fake()->createWithContent('gambar.png', $png));
     }
 
+    public function test_edit_berita_cek_slug_tanpa_kolom_key_not_dan_slug_unik_tetap(): void
+    {
+        $admin = User::factory()->admin()->create();
+
+        $lain = Post::factory()->berita()->create([
+            'title' => 'Judul Lain',
+            'slug' => 'judul-lain',
+        ]);
+        $berita = Post::factory()->berita()->create([
+            'title' => 'Judul Berita',
+            'slug' => 'judul-berita',
+        ]);
+
+        // Query pengecekan slug saat edit tidak boleh menyebut kolom "key_not"
+        // (whereKeyNot() pada DB::table() menghasilkan kolom tersebut dan
+        // PostgreSQL menolaknya dengan SQLSTATE 42703).
+        \Illuminate\Support\Facades\DB::enableQueryLog();
+
+        $this->actingAs($admin)
+            ->put(route('admin.berita.update', $berita), [
+                'title' => 'Judul Berita',
+                'body' => '<p>Isi diperbarui.</p>',
+            ])->assertRedirect(route('admin.berita.index'));
+
+        $queries = collect(\Illuminate\Support\Facades\DB::getQueryLog())
+            ->pluck('query')->implode(' ');
+        \Illuminate\Support\Facades\DB::disableQueryLog();
+
+        $this->assertStringNotContainsString('key_not', $queries);
+        $this->assertStringContainsString('"id" != ?', $queries);
+
+        // Judul tidak berubah: slug sendiri tidak dianggap bentrok.
+        $this->assertSame('judul-berita', $berita->refresh()->slug);
+
+        // Judul berubah menabrak slug berita lain: mendapat sufiks -2.
+        $this->actingAs($admin)
+            ->put(route('admin.berita.update', $berita), [
+                'title' => 'Judul Lain',
+                'body' => '<p>Isi.</p>',
+            ])->assertRedirect(route('admin.berita.index'));
+
+        $this->assertSame('judul-lain-2', $berita->refresh()->slug);
+        $this->assertSame('judul-lain', $lain->refresh()->slug);
+
+        // Edit lagi tanpa mengubah judul: slug hasil sufiks dipertahankan.
+        $this->actingAs($admin)
+            ->put(route('admin.berita.update', $berita), [
+                'title' => 'Judul Lain',
+                'body' => '<p>Isi kedua.</p>',
+            ])->assertRedirect(route('admin.berita.index'));
+
+        $this->assertSame('judul-lain-2', $berita->refresh()->slug);
+    }
+
     public function test_paginasi_daftar_admin(): void
     {
         $admin = User::factory()->admin()->create();
