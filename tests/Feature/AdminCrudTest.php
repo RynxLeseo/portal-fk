@@ -8,6 +8,7 @@ use App\Models\Page;
 use App\Models\Post;
 use App\Models\StudyProgram;
 use App\Models\User;
+use App\Models\Webinar;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Storage;
@@ -412,6 +413,112 @@ class AdminCrudTest extends TestCase
         $subject->hapusLama('https://example.com/gambar.jpg');
 
         $this->addToAssertionCount(1);
+    }
+
+    public function test_edit_semua_menu_dengan_gambar_baru_menyimpan_di_disk_bawaan_dan_menghapus_lama(): void
+    {
+        $disk = config('filesystems.default');
+        Storage::fake($disk);
+
+        $admin = User::factory()->admin()->create();
+        $png = base64_decode('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8Xw8AAwMCAO+ip1sAAAAASUVORK5CYII=');
+        $gambar = fn (string $nama): UploadedFile => UploadedFile::fake()->createWithContent($nama, $png);
+
+        // Pengumuman: POST multipart + spoofing _method=PUT, persis form browser.
+        $pengumuman = Post::factory()->create(['type' => Post::TYPE_PENGUMUMAN, 'image' => 'posts/lama.jpg']);
+        $this->actingAs($admin)->call('POST', route('admin.pengumuman.update', $pengumuman),
+            ['_method' => 'PUT', 'title' => $pengumuman->title, 'body' => '<p>Isi.</p>'],
+            [], ['image' => $gambar('pengumuman.png')])
+            ->assertRedirect(route('admin.pengumuman.index'));
+        $pengumuman->refresh();
+        $this->assertNotEmpty($pengumuman->image);
+        Storage::disk($disk)->assertExists($pengumuman->image);
+        Storage::disk($disk)->assertMissing('posts/lama.jpg');
+        $this->assertSame(Storage::disk($disk)->url($pengumuman->image), $pengumuman->image_url);
+
+        // Webinar (poster).
+        $webinar = Webinar::factory()->create(['poster' => 'webinars/lama.jpg']);
+        $this->actingAs($admin)->call('POST', route('admin.webinars.update', $webinar),
+            ['_method' => 'PUT', 'title' => $webinar->title, 'description' => 'Deskripsi.', 'speaker' => 'Pembicara',
+             'starts_at' => '2027-01-01T09:00', 'ends_at' => '', 'location' => 'Daring',
+             'quota' => '', 'registration_deadline' => '2026-12-01T09:00', 'is_published' => '1'],
+            [], ['poster' => $gambar('poster.png')])
+            ->assertRedirect(route('admin.webinars.index'));
+        $webinar->refresh();
+        $this->assertNotEmpty($webinar->poster);
+        Storage::disk($disk)->assertExists($webinar->poster);
+        Storage::disk($disk)->assertMissing('webinars/lama.jpg');
+
+        // Hero slider.
+        $hero = HeroSlide::factory()->create(['image' => 'hero-slides/lama.jpg']);
+        $this->actingAs($admin)->call('POST', route('admin.hero-slides.update', $hero),
+            ['_method' => 'PUT', 'title' => $hero->title, 'subtitle' => '', 'sort_order' => 1, 'is_active' => '1'],
+            [], ['image' => $gambar('hero.png')])
+            ->assertRedirect(route('admin.hero-slides.index'));
+        $hero->refresh();
+        $this->assertNotEmpty($hero->image);
+        Storage::disk($disk)->assertExists($hero->image);
+        Storage::disk($disk)->assertMissing('hero-slides/lama.jpg');
+
+        // Program studi.
+        $prodi = StudyProgram::factory()->create(['image' => 'study-programs/lama.jpg']);
+        $this->actingAs($admin)->call('POST', route('admin.study-programs.update', $prodi),
+            ['_method' => 'PUT', 'name' => $prodi->name, 'degree' => 'Sarjana Kedokteran', 'description' => 'Deskripsi.'],
+            [], ['image' => $gambar('prodi.png')])
+            ->assertRedirect(route('admin.study-programs.index'));
+        $prodi->refresh();
+        $this->assertNotEmpty($prodi->image);
+        Storage::disk($disk)->assertExists($prodi->image);
+        Storage::disk($disk)->assertMissing('study-programs/lama.jpg');
+
+        // Fasilitas.
+        $fasilitas = Facility::factory()->create(['image' => 'facilities/lama.jpg']);
+        $this->actingAs($admin)->call('POST', route('admin.facilities.update', $fasilitas),
+            ['_method' => 'PUT', 'name' => $fasilitas->name, 'description' => 'Deskripsi.'],
+            [], ['image' => $gambar('fasilitas.png')])
+            ->assertRedirect(route('admin.facilities.index'));
+        $fasilitas->refresh();
+        $this->assertNotEmpty($fasilitas->image);
+        Storage::disk($disk)->assertExists($fasilitas->image);
+        Storage::disk($disk)->assertMissing('facilities/lama.jpg');
+
+        // Halaman sambutan.
+        $sambutan = Page::factory()->create(['slug' => 'sambutan', 'image' => 'pages/lama.jpg']);
+        $this->actingAs($admin)->call('POST', route('admin.pages.sambutan.update'),
+            ['_method' => 'PUT', 'title' => 'Sambutan', 'body' => '<p>Isi.</p>'],
+            [], ['image' => $gambar('sambutan.png')])
+            ->assertRedirect(route('admin.pages.sambutan.edit'));
+        $sambutan->refresh();
+        $this->assertNotEmpty($sambutan->image);
+        Storage::disk($disk)->assertExists($sambutan->image);
+        Storage::disk($disk)->assertMissing('pages/lama.jpg');
+    }
+
+    public function test_gagal_menyimpan_gambar_melempar_exception_jelas_bukan_type_error(): void
+    {
+        $disk = \Mockery::mock();
+        $disk->shouldReceive('putFileAs')->andReturn(false);
+
+        $factory = \Mockery::mock(\Illuminate\Contracts\Filesystem\Factory::class);
+        $factory->shouldReceive('disk')->with(null)->andReturn($disk);
+        $this->app->instance(\Illuminate\Contracts\Filesystem\Factory::class, $factory);
+
+        $subject = new class
+        {
+            use \App\Http\Controllers\Concerns\InteractsWithImages;
+
+            public function simpan(UploadedFile $file): string
+            {
+                return $this->storeUploadedImage($file, 'posts');
+            }
+        };
+
+        $png = base64_decode('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8Xw8AAwMCAO+ip1sAAAAASUVORK5CYII=');
+
+        $this->expectException(\RuntimeException::class);
+        $this->expectExceptionMessage('Gagal menyimpan gambar ke penyimpanan');
+
+        $subject->simpan(UploadedFile::fake()->createWithContent('gambar.png', $png));
     }
 
     public function test_paginasi_daftar_admin(): void

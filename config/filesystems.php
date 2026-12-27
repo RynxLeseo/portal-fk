@@ -56,8 +56,15 @@ return [
             'bucket' => env('AWS_BUCKET'),
             'url' => env('AWS_URL'),
             'endpoint' => env('AWS_ENDPOINT'),
-            'use_path_style_endpoint' => env('AWS_USE_PATH_STYLE_ENDPOINT', false),
-            'throw' => false,
+            // Supabase Storage (endpoint ...supabase.co/storage/v1/s3) hanya
+            // dapat diakses dengan path-style; virtual-hosted style gagal DNS.
+            'use_path_style_endpoint' => env('AWS_USE_PATH_STYLE_ENDPOINT')
+                ?? str_contains((string) env('AWS_ENDPOINT', ''), 'supabase.co'),
+            // true agar kegagalan S3 melempar exception dengan pesan jelas,
+            // bukan false diam-diam yang berubah menjadi TypeError di trait.
+            // Penghapusan gambar lama tetap aman karena ditangkap di
+            // InteractsWithImages::deleteStoredImage().
+            'throw' => true,
             'report' => false,
         ],
 

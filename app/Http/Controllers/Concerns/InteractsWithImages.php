@@ -11,8 +11,25 @@ trait InteractsWithImages
 {
     protected function storeUploadedImage(UploadedFile $file, string $folder): string
     {
-        // Tanpa menyebut nama disk: memakai disk bawaan dari konfigurasi.
-        return $file->store($folder);
+        if (! $file->isValid()) {
+            throw new \RuntimeException('Berkas gambar yang diunggah tidak valid.');
+        }
+
+        // Tanpa menyebut nama disk: memakai disk bawaan dari konfigurasi,
+        // sama persis seperti pada method store maupun update.
+        $path = $file->store($folder);
+
+        if ($path === false) {
+            // put() pada disk S3 dengan 'throw' => false kembali false secara
+            // diam-diam saat object storage menolak berkas. Tanpa penanganan
+            // ini, nilai false memicu TypeError pada return type string
+            // (HTTP 500 sebelum save(), sehingga gambar tidak pernah tampil).
+            throw new \RuntimeException(
+                'Gagal menyimpan gambar ke penyimpanan (disk: '.config('filesystems.default').', folder: '.$folder.').'
+            );
+        }
+
+        return $path;
     }
 
     protected function deleteStoredImage(?string $path): void

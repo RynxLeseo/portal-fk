@@ -47,6 +47,25 @@ class StoredImageUrlTest extends TestCase
         );
     }
 
+    public function test_url_supabase_dibangun_sebagai_url_publik_tanpa_aws_url(): void
+    {
+        config([
+            'filesystems.default' => 's3',
+            'filesystems.disks.s3.url' => null,
+            'filesystems.disks.s3.endpoint' => 'https://projek-uji.supabase.co/storage/v1/s3',
+            'filesystems.disks.s3.bucket' => 'portal-fk',
+        ]);
+
+        $post = Post::factory()->berita()->terbit()->create([
+            'image' => 'posts/gambar-baru.jpg',
+        ]);
+
+        $this->assertSame(
+            'https://projek-uji.supabase.co/storage/v1/object/public/portal-fk/posts/gambar-baru.jpg',
+            $post->image_url
+        );
+    }
+
     public function test_url_eksternal_diteruskan_dan_path_kosong_menjadi_null(): void
     {
         $facility = Facility::factory()->create([

@@ -17,7 +17,49 @@ trait HasStoredImageUrl
             return $path;
         }
 
-        return Storage::disk(config('filesystems.default'))->url($path);
+        $disk = config('filesystems.default');
+
+        if ($disk === 's3' && empty(config('filesystems.disks.s3.url'))) {
+            $publicUrl = $this->supabasePublicUrl($path);
+
+            if ($publicUrl !== null) {
+                return $publicUrl;
+            }
+        }
+
+        return Storage::disk($disk)->url($path);
+    }
+
+    /**
+     * URL publik Supabase Storage untuk bucket publik. Tanpa AWS_URL,
+     * URL bawaan adapter S3 menunjuk endpoint API S3
+     * (.../storage/v1/s3/<bucket>/<path>) yang membutuhkan autentikasi,
+     * sehingga gambar tampil 403/tidak muncul di halaman publik.
+     */
+    protected function supabasePublicUrl(string $path): ?string
+    {
+        $endpoint = (string) config('filesystems.disks.s3.endpoint', '');
+        $bucket = (string) config('filesystems.disks.s3.bucket', '');
+
+        if ($bucket === '' || ! str_contains($endpoint, 'supabase.co')) {
+            return null;
+        }
+
+        $parts = parse_url($endpoint);
+
+        if (empty($parts['host'])) {
+            return null;
+        }
+
+        $origin = ($parts['scheme'] ?? 'https').'://'.$parts['host']
+            .(isset($parts['port']) ? ':'.$parts['port'] : '');
+
+        $encodedPath = implode('/', array_map(
+            static fn (string $segment): string => rawurlencode($segment),
+            explode('/', ltrim($path, '/'))
+        ));
+
+        return rtrim($origin, '/').'/storage/v1/object/public/'.$bucket.'/'.$encodedPath;
     }
 
     protected function imageUrl(): Attribute
