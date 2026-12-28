@@ -26,6 +26,12 @@ class AppServiceProvider extends ServiceProvider
             URL::forceScheme('https');
         }
 
+        logger()->info('cek s3', [
+    'key' => strlen((string) config('filesystems.disks.s3.key')),
+    'secret' => strlen((string) config('filesystems.disks.s3.secret')),
+    'region' => config('filesystems.disks.s3.region'),
+    'bucket' => config('filesystems.disks.s3.bucket'),
+]);
         Gate::define('access-admin', fn (User $user): bool => true);
 
         Gate::define('manage-posts', fn (User $user): bool => $user->isAdmin() || $user->isEditor());
